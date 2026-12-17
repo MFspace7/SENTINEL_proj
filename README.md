@@ -24,7 +24,7 @@
 
 ## Запуск
 
-Откройте HTML-файл в браузере. Для размещения на сервере соберите контейнер из `sentinel-docker/`:
+Откройте HTML-файл в браузере. Для размещения на сервере соберите контейнер из `sentinel-docker/`: 
 
 ```bash
 podman build -t sentinel sentinel-docker/
