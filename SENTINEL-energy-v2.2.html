@@ -61,7 +61,10 @@ input{font-family:inherit}
 @keyframes flick{0%,100%{opacity:.5}7%{opacity:.9}8%{opacity:.3}52%{opacity:.8}53%{opacity:.4}80%{opacity:.7}}
 #app{position:relative;z-index:1;height:100vh;height:calc(var(--vh,1vh)*100)}
 @supports (height:100dvh){#app{height:100dvh}}
+/* точная видимая высота (между панелями браузера), выставляется из JS */
+html.apph #app{height:var(--app-h)}
 .screen{position:absolute;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);display:none;flex-direction:column}
+#scr-title>*,#scr-brief>*,#scr-summary>*,#scr-end>*{flex:none;margin-top:auto!important;margin-bottom:auto!important;max-width:100%}
 .screen.active{display:flex;animation:scrIn .45s cubic-bezier(.2,.9,.25,1)}
 @keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
 .hidden{display:none!important}
@@ -106,7 +109,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border
 .bootbar{height:8px;border:1px solid var(--line2);margin-top:18px;background:var(--bg1)}
 .bootbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--blue));box-shadow:0 0 12px rgba(34,224,184,.6);transition:width .1s}
 .bootskip{margin-top:14px;font-size:11px;color:var(--faint);letter-spacing:.15em;text-align:center}
-#scr-title{align-items:center;justify-content:center;overflow:auto;padding:24px 16px}
+#scr-title{align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:24px 16px}
 .titlebox{width:min(860px,96vw);text-align:center;margin:auto}
 .logo-shield{width:76px;height:76px;margin:0 auto 10px;filter:drop-shadow(0 0 18px rgba(34,224,184,.55))}
 .wordmark{font-family:var(--disp);font-size:clamp(42px,7vw,68px);letter-spacing:.14em;color:var(--pri);
@@ -127,7 +130,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border
 .tbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .tfoot{margin-top:26px;font-size:10.5px;color:var(--faint);letter-spacing:.08em;line-height:2}
 .tfoot .best{color:var(--amber)}
-#scr-brief{align-items:center;justify-content:center;overflow:auto;padding:20px 14px}
+#scr-brief{align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:20px 14px}
 .briefbox{width:min(760px,96vw);margin:auto}
 .briefhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .briefhead h2{font-family:var(--disp);font-size:clamp(20px,3.4vw,28px);letter-spacing:.1em;color:var(--amber);text-shadow:0 0 20px rgba(255,176,32,.35)}
@@ -384,7 +387,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border
 @keyframes flashA{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 #app.shake{animation:shake .45s}
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
-#scr-summary{align-items:center;justify-content:center;overflow:auto;padding:22px 14px}
+#scr-summary{align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:22px 14px}
 .sumwrap{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(480px,96vw)}
 .receipt{width:100%;background:var(--paper);color:var(--ink);padding:26px 26px 20px;font-size:12px;position:relative;
   box-shadow:0 24px 60px rgba(0,0,0,.6);transform:rotate(-.6deg);
@@ -405,7 +408,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border
 .rfoot{margin-top:14px;font-size:9px;color:var(--ink-dim);letter-spacing:.1em;display:flex;justify-content:space-between}
 .sumbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .recnote{font-size:10.5px;color:var(--amber);letter-spacing:.1em}
-#scr-end{align-items:center;justify-content:center;overflow:auto;padding:22px 14px}
+#scr-end{align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:22px 14px}
 .endbox{width:min(680px,96vw);margin:auto;text-align:center}
 .endtitle{font-family:var(--disp);font-size:clamp(30px,5.6vw,52px);letter-spacing:.1em;line-height:1.15;margin-bottom:8px}
 .endtitle.win{color:var(--pri);text-shadow:0 0 34px rgba(34,224,184,.55)}
@@ -475,6 +478,10 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border
 @media (max-width:380px){
   .brand{display:none}
   .hud-ctrl [data-action="open-restart"]{display:none}
+}
+@media (max-height:520px){
+  #scr-game.active{overflow-y:auto;overflow-x:hidden}
+  #work{min-height:320px}
 }
 @media (max-height:660px){
   .tstory{margin-top:12px}
@@ -1869,8 +1876,17 @@ function drawNet(dt){
 /* iOS Safari разблокирует WebAudio только внутри жеста: touchend/click надёжнее pointerdown */
 ['pointerdown','touchend','click'].forEach(t=>document.addEventListener(t,()=>Audio2.ensure(),{passive:true}));
 /* высота экрана для старых iOS без dvh */
-function setVH(){document.documentElement.style.setProperty('--vh',(window.innerHeight*0.01)+'px');}
-setVH(); window.addEventListener('resize',setVH); window.addEventListener('orientationchange',()=>setTimeout(()=>{setVH();resizeNet();},250));
+function setVH(){
+ const de=document.documentElement, vv=window.visualViewport;
+ /* видимая область: без адресной строки и нижней панели браузера; при pinch-zoom берём innerHeight */
+ const h=Math.round(vv&&Math.abs((vv.scale||1)-1)<0.01?vv.height:window.innerHeight);
+ if(!h)return;
+ de.style.setProperty('--vh',(h*0.01)+'px');
+ de.style.setProperty('--app-h',h+'px'); de.classList.add('apph');
+ if(window.scrollY)window.scrollTo(0,0);
+}
+setVH(); window.addEventListener('resize',setVH);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',setVH); window.addEventListener('orientationchange',()=>setTimeout(()=>{setVH();resizeNet();},250));
 document.addEventListener('keydown',e=>{
  Audio2.ensure();
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')){if(e.code==='Escape')e.target.blur();return;}
